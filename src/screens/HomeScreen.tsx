@@ -1,0 +1,252 @@
+import { useMemo, useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+
+import type { RootState, AppDispatch } from "../redux/store";
+import { togglePurchased } from "../redux/slices/shoppingSlice";
+import type { ShoppingItem } from "../types/shopping";
+
+export default function HomeScreen() {
+  const dispatch = useDispatch<AppDispatch>();
+  const items = useSelector((state: RootState) => state.shopping.items);
+  const [search, setSearch] = useState("");
+
+  const purchasedCount = items.filter((item) => item.purchased).length;
+  const totalCount = items.length;
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) =>
+      item.name.toLowerCase().includes(search.toLowerCase()),
+    );
+  }, [items, search]);
+
+  const renderItem = ({ item }: { item: ShoppingItem }) => (
+    <View style={styles.itemCard}>
+      <Pressable
+        style={[styles.checkbox, item.purchased && styles.checkboxChecked]}
+        onPress={() => dispatch(togglePurchased(item.id))}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: item.purchased }}
+        accessibilityLabel={`Mark ${item.name} as ${
+          item.purchased ? "not purchased" : "purchased"
+        }`}
+      >
+        {item.purchased && <Text style={styles.checkmark}>✓</Text>}
+      </Pressable>
+
+      <View style={styles.itemDetails}>
+        <Text style={[styles.itemName, item.purchased && styles.purchasedText]}>
+          {item.name}
+        </Text>
+        <Text style={styles.itemQuantity}>Quantity: {item.quantity}</Text>
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.content}>
+        <Text style={styles.heading}>My Shopping List</Text>
+        <Text style={styles.subtitle}>Keep track of everything you need.</Text>
+
+        <View style={styles.progressCard}>
+          <View>
+            <Text style={styles.progressLabel}>YOUR PROGRESS</Text>
+            <Text style={styles.progressNumber}>
+              {purchasedCount} of {totalCount} items purchased
+            </Text>
+          </View>
+
+          <Text style={styles.progressPercentage}>
+            {totalCount === 0
+              ? "0%"
+              : `${Math.round((purchasedCount / totalCount) * 100)}%`}
+          </Text>
+        </View>
+
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search your shopping list"
+          placeholderTextColor="#999999"
+          value={search}
+          onChangeText={setSearch}
+          clearButtonMode="while-editing"
+        />
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Shopping items</Text>
+          <Text style={styles.itemCount}>{totalCount} items</Text>
+        </View>
+
+        {filteredItems.length > 0 ? (
+          <FlatList
+            data={filteredItems}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          />
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>
+              {search.trim() ? "No items found" : "Your list is empty"}
+            </Text>
+            <Text style={styles.emptyMessage}>
+              {search.trim()
+                ? "Try searching with a different name."
+                : "Your shopping items will appear here once you add them."}
+            </Text>
+          </View>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+  },
+  heading: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#777777",
+    marginTop: 8,
+    marginBottom: 28,
+  },
+  progressCard: {
+    backgroundColor: "#F5F5F5",
+    borderRadius: 14,
+    padding: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 22,
+  },
+  progressLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#777777",
+    letterSpacing: 1,
+    marginBottom: 8,
+  },
+  progressNumber: {
+    fontSize: 14,
+    color: "#111111",
+    fontWeight: "500",
+  },
+  progressPercentage: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  searchInput: {
+    height: 50,
+    borderWidth: 1,
+    borderColor: "#E5E5E5",
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    fontSize: 14,
+    color: "#111111",
+    marginBottom: 26,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  itemCount: {
+    fontSize: 13,
+    color: "#777777",
+  },
+  listContent: {
+    paddingBottom: 24,
+  },
+  itemCard: {
+    backgroundColor: "#F5F5F5",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  checkbox: {
+    width: 23,
+    height: 23,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: "#999999",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 14,
+  },
+  checkboxChecked: {
+    backgroundColor: "#111111",
+    borderColor: "#111111",
+  },
+  checkmark: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  itemDetails: {
+    flex: 1,
+  },
+  itemName: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#111111",
+  },
+  itemQuantity: {
+    fontSize: 12,
+    color: "#777777",
+    marginTop: 5,
+  },
+  purchasedText: {
+    color: "#999999",
+    textDecorationLine: "line-through",
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingBottom: 60,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111111",
+    marginBottom: 8,
+  },
+  emptyMessage: {
+    fontSize: 14,
+    color: "#777777",
+    textAlign: "center",
+    lineHeight: 21,
+  },
+});
