@@ -12,7 +12,12 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 
 import AddItemModal from "../components/AddItemModal";
-import { addItem, togglePurchased } from "../redux/slices/shoppingSlice";
+import EditItemModal from "../components/EditItemModal";
+import {
+  addItem,
+  editItem,
+  togglePurchased,
+} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 
@@ -22,6 +27,8 @@ export default function HomeScreen() {
 
   const [search, setSearch] = useState("");
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
+  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<ShoppingItem | null>(null);
 
   const purchasedCount = items.filter((item) => item.purchased).length;
   const totalCount = items.length;
@@ -45,6 +52,23 @@ export default function HomeScreen() {
     Alert.alert("Item added", `${name} has been added to your list.`);
   };
 
+  const handleEditItem = (id: string, name: string, quantity: number) => {
+    dispatch(editItem({ id, name, quantity }));
+    setIsEditModalVisible(false);
+    setSelectedItem(null);
+    Alert.alert("Item updated", `${name} has been updated.`);
+  };
+
+  const openEditModal = (item: ShoppingItem) => {
+    setSelectedItem(item);
+    setIsEditModalVisible(true);
+  };
+
+  const closeEditModal = () => {
+    setIsEditModalVisible(false);
+    setSelectedItem(null);
+  };
+
   const renderItem = ({ item }: { item: ShoppingItem }) => (
     <View style={styles.itemCard}>
       <Pressable
@@ -65,6 +89,15 @@ export default function HomeScreen() {
         </Text>
         <Text style={styles.itemQuantity}>Quantity: {item.quantity}</Text>
       </View>
+
+      <Pressable
+        style={styles.editButton}
+        onPress={() => openEditModal(item)}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit ${item.name}`}
+      >
+        <Text style={styles.editButtonText}>Edit</Text>
+      </Pressable>
     </View>
   );
 
@@ -136,6 +169,13 @@ export default function HomeScreen() {
         visible={isAddModalVisible}
         onClose={() => setIsAddModalVisible(false)}
         onSave={handleAddItem}
+      />
+
+      <EditItemModal
+        visible={isEditModalVisible}
+        item={selectedItem}
+        onClose={closeEditModal}
+        onSave={handleEditItem}
       />
     </SafeAreaView>
   );
@@ -259,6 +299,16 @@ const styles = StyleSheet.create({
   purchasedText: {
     color: "#999999",
     textDecorationLine: "line-through",
+  },
+  editButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginLeft: 8,
+  },
+  editButtonText: {
+    color: "#111111",
+    fontSize: 13,
+    fontWeight: "600",
   },
   emptyState: {
     flex: 1,
