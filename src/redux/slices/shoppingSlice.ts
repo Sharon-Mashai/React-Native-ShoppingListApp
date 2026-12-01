@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { ShoppingItem } from "../types/shopping";
+import type { ShoppingItem } from "../../types/shopping";
 
 type ShoppingState = {
   items: ShoppingItem[];
