@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  Alert,
   FlatList,
   Pressable,
   SafeAreaView,
@@ -10,14 +11,17 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 
-import type { RootState, AppDispatch } from "../redux/store";
-import { togglePurchased } from "../redux/slices/shoppingSlice";
+import AddItemModal from "../components/AddItemModal";
+import { addItem, togglePurchased } from "../redux/slices/shoppingSlice";
+import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 
 export default function HomeScreen() {
   const dispatch = useDispatch<AppDispatch>();
   const items = useSelector((state: RootState) => state.shopping.items);
+
   const [search, setSearch] = useState("");
+  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
 
   const purchasedCount = items.filter((item) => item.purchased).length;
   const totalCount = items.length;
@@ -27,6 +31,19 @@ export default function HomeScreen() {
       item.name.toLowerCase().includes(search.toLowerCase()),
     );
   }, [items, search]);
+
+  const handleAddItem = (name: string, quantity: number) => {
+    const newItem: ShoppingItem = {
+      id: Date.now().toString(),
+      name,
+      quantity,
+      purchased: false,
+    };
+
+    dispatch(addItem(newItem));
+    setIsAddModalVisible(false);
+    Alert.alert("Item added", `${name} has been added to your list.`);
+  };
 
   const renderItem = ({ item }: { item: ShoppingItem }) => (
     <View style={styles.itemCard}>
@@ -106,7 +123,20 @@ export default function HomeScreen() {
             </Text>
           </View>
         )}
+
+        <Pressable
+          style={styles.addButton}
+          onPress={() => setIsAddModalVisible(true)}
+        >
+          <Text style={styles.addButtonText}>+ Add Item</Text>
+        </Pressable>
       </View>
+
+      <AddItemModal
+        visible={isAddModalVisible}
+        onClose={() => setIsAddModalVisible(false)}
+        onSave={handleAddItem}
+      />
     </SafeAreaView>
   );
 }
@@ -248,5 +278,19 @@ const styles = StyleSheet.create({
     color: "#777777",
     textAlign: "center",
     lineHeight: 21,
+  },
+  addButton: {
+    height: 54,
+    backgroundColor: "#111111",
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 12,
+    marginBottom: 16,
+  },
+  addButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

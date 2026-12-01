@@ -1,0 +1,168 @@
+import { useEffect, useState } from "react";
+import { Modal, Pressable,StyleSheet, Text, TextInput,View,} from "react-native";
+
+type AddItemModalProps = {
+  visible: boolean;
+  onClose: () => void;
+  onSave: (name: string, quantity: number) => void;
+};
+
+export default function AddItemModal({
+  visible,
+  onClose,
+  onSave,
+}: AddItemModalProps) {
+  const [name, setName] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (visible) {
+      setName("");
+      setQuantity("1");
+      setError("");
+    }
+  }, [visible]);
+
+  const handleSave = () => {
+    const trimmedName = name.trim();
+    const parsedQuantity = Number(quantity);
+
+    if (!trimmedName) {
+      setError("Please enter an item name.");
+      return;
+    }
+
+    if (
+      !quantity.trim() ||
+      !Number.isInteger(parsedQuantity) ||
+      parsedQuantity <= 0
+    ) {
+      setError("Please enter a valid quantity greater than zero.");
+      return;
+    }
+
+    onSave(trimmedName, parsedQuantity);
+    setName("");
+    setQuantity("1");
+    setError("");
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View style={styles.overlay}>
+        <View style={styles.modalCard}>
+          <Text style={styles.title}>Add Item</Text>
+          <Text style={styles.subtitle}>
+            Add something to your shopping list.
+          </Text>
+
+          <Text style={styles.label}>Item name</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="e.g. Milk"
+            placeholderTextColor="#999999"
+            value={name}
+            onChangeText={setName}
+            autoCapitalize="sentences"
+          />
+
+          <Text style={styles.label}>Quantity</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter quantity"
+            placeholderTextColor="#999999"
+            value={quantity}
+            onChangeText={setQuantity}
+            keyboardType="number-pad"
+          />
+
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
+          <Pressable style={styles.saveButton} onPress={handleSave}>
+            <Text style={styles.saveButtonText}>Add to List</Text>
+          </Pressable>
+
+          <Pressable style={styles.cancelButton} onPress={onClose}>
+            <Text style={styles.cancelButtonText}>Cancel</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    justifyContent: "center",
+    padding: 24,
+  },
+  modalCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 24,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#111111",
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#777777",
+    marginTop: 7,
+    marginBottom: 24,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#111111",
+    marginBottom: 8,
+  },
+  input: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: "#E5E5E5",
+    borderRadius: 9,
+    paddingHorizontal: 14,
+    fontSize: 14,
+    color: "#111111",
+    marginBottom: 18,
+  },
+  error: {
+    color: "#C62828",
+    fontSize: 13,
+    marginBottom: 14,
+  },
+  saveButton: {
+    backgroundColor: "#111111",
+    borderRadius: 9,
+    height: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  saveButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  cancelButton: {
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 8,
+  },
+  cancelButtonText: {
+    color: "#777777",
+    fontSize: 14,
+    fontWeight: "500",
+  },
+});
