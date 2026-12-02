@@ -12,9 +12,11 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 
 import AddItemModal from "../components/AddItemModal";
+import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
 import {
   addItem,
+  deleteItem,
   editItem,
   togglePurchased,
 } from "../redux/slices/shoppingSlice";
@@ -28,6 +30,7 @@ export default function HomeScreen() {
   const [search, setSearch] = useState("");
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ShoppingItem | null>(null);
 
   const purchasedCount = items.filter((item) => item.purchased).length;
@@ -69,6 +72,27 @@ export default function HomeScreen() {
     setSelectedItem(null);
   };
 
+  const openDeleteModal = (item: ShoppingItem) => {
+    setSelectedItem(item);
+    setIsDeleteModalVisible(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalVisible(false);
+    setSelectedItem(null);
+  };
+
+  const handleDeleteItem = () => {
+    if (!selectedItem) return;
+
+    const itemName = selectedItem.name;
+
+    dispatch(deleteItem(selectedItem.id));
+    closeDeleteModal();
+
+    Alert.alert("Item deleted", `${itemName} has been removed from your list.`);
+  };
+
   const renderItem = ({ item }: { item: ShoppingItem }) => (
     <View style={styles.itemCard}>
       <Pressable
@@ -97,6 +121,15 @@ export default function HomeScreen() {
         accessibilityLabel={`Edit ${item.name}`}
       >
         <Text style={styles.editButtonText}>Edit</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.editButton}
+        onPress={() => openDeleteModal(item)}
+        accessibilityRole="button"
+        accessibilityLabel={`Delete ${item.name}`}
+      >
+        <Text style={styles.deleteButtonText}>Delete</Text>
       </Pressable>
     </View>
   );
@@ -176,6 +209,13 @@ export default function HomeScreen() {
         item={selectedItem}
         onClose={closeEditModal}
         onSave={handleEditItem}
+      />
+
+      <DeleteItemModal
+        visible={isDeleteModalVisible}
+        item={selectedItem}
+        onClose={closeDeleteModal}
+        onConfirm={handleDeleteItem}
       />
     </SafeAreaView>
   );
@@ -307,6 +347,11 @@ const styles = StyleSheet.create({
   },
   editButtonText: {
     color: "#111111",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  deleteButtonText: {
+    color: "#777777",
     fontSize: 13,
     fontWeight: "600",
   },
