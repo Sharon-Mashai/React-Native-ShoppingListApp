@@ -13,6 +13,10 @@ const shoppingSlice = createSlice({
   name: "shopping",
   initialState,
   reducers: {
+    setItems: (state, action: PayloadAction<ShoppingItem[]>) => {
+      state.items = action.payload;
+    },
+
     addItem: (state, action: PayloadAction<ShoppingItem>) => {
       state.items.push(action.payload);
     },
@@ -47,7 +51,7 @@ const shoppingSlice = createSlice({
   },
 });
 
-export const { addItem, editItem, deleteItem, togglePurchased } =
+export const { setItems, addItem, editItem, deleteItem, togglePurchased } =
   shoppingSlice.actions;
 
 export default shoppingSlice.reducer;
