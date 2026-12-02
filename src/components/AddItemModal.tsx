@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable,StyleSheet, Text, TextInput,View,} from "react-native";
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 type AddItemModalProps = {
   visible: boolean;
@@ -43,9 +50,6 @@ export default function AddItemModal({
     }
 
     onSave(trimmedName, parsedQuantity);
-    setName("");
-    setQuantity("1");
-    setError("");
   };
 
   return (
