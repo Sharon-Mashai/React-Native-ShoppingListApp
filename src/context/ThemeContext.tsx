@@ -11,6 +11,12 @@ type ThemeColors = {
   border: string;
   divider: string;
   inputBackground: string;
+  inputText: string;
+  inputPlaceholder: string;
+  cardText: string;
+  cardSecondaryText: string;
+  navigation: string;
+  navigationInactive: string;
 };
 
 type ThemeContextType = {
@@ -29,16 +35,28 @@ const lightColors: ThemeColors = {
   border: "#E5E5E5",
   divider: "#EEEEEE",
   inputBackground: "#F5F5F5",
+  inputText: "#111111",
+  inputPlaceholder: "#888888",
+  cardText: "#111111",
+  cardSecondaryText: "#777777",
+  navigation: "#FFFFFF",
+  navigationInactive: "#888888",
 };
 
 const darkColors: ThemeColors = {
-  background: "#121212",
-  card: "#1E1E1E",
-  text: "#FFFFFF",
-  secondaryText: "#AAAAAA",
-  border: "#333333",
-  divider: "#333333",
-  inputBackground: "#292929",
+  background: "#242629",
+  card: "#FFFFFF",
+  text: "#F5F5F5",
+  secondaryText: "#B8BBC0",
+  border: "#44474D",
+  divider: "#41444A",
+  inputBackground: "#303338",
+  inputText: "#FFFFFF",
+  inputPlaceholder: "#B8BBC0",
+  cardText: "#17191C",
+  cardSecondaryText: "#70757D",
+  navigation: "#303338",
+  navigationInactive: "#B8BBC0",
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(
