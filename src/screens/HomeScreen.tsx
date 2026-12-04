@@ -1,32 +1,22 @@
-
-import { useMemo, useState } from "react";
-import {
-  Alert,
-  FlatList,
-  Image,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { FlatList, Image, Modal, Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,} from "react-native";
 import { Check, MoreVertical } from "lucide-react-native";
 import { useDispatch, useSelector } from "react-redux";
-
 import AddItemModal from "../components/AddItemModal";
 import BottomNavigation from "../components/BottomNavigation";
 import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
-import {
-  addItem,
-  deleteItem,
-  editItem,
-  togglePurchased,
-} from "../redux/slices/shoppingSlice";
+import FeedbackModal from "../components/FeedbackModal";
+import { addItem, deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 import SettingsScreen from "./SettingsScreen";
+
+type MenuButtonRef = {
+  measureInWindow: (
+    callback: (x: number, y: number, width: number, height: number) => void,
+  ) => void;
+};
 
 export default function HomeScreen() {
   const dispatch = useDispatch<AppDispatch>();
@@ -39,6 +29,23 @@ export default function HomeScreen() {
   const [selectedItem, setSelectedItem] = useState<ShoppingItem | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"home" | "settings">("home");
+
+  const [isFeedbackVisible, setIsFeedbackVisible] = useState(false);
+  const [feedbackTitle, setFeedbackTitle] = useState("");
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+
+  const [menuPosition, setMenuPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+
+  const menuButtonRefs = useRef<Record<string, MenuButtonRef | null>>({});
+
+  const showFeedback = (title: string, message: string) => {
+    setFeedbackTitle(title);
+    setFeedbackMessage(message);
+    setIsFeedbackVisible(true);
+  };
 
   const purchasedCount = items.filter((item) => item.purchased).length;
   const totalCount = items.length;
@@ -62,7 +69,11 @@ export default function HomeScreen() {
 
     dispatch(addItem(newItem));
     setIsAddModalVisible(false);
-    Alert.alert("Item added", `${name} has been added to your list.`);
+
+    showFeedback(
+      "Item Added Successfully",
+      `${name} was successfully added to your shopping list.`,
+    );
   };
 
   const handleEditItem = (id: string, name: string, quantity: number) => {
@@ -70,7 +81,11 @@ export default function HomeScreen() {
     setIsEditModalVisible(false);
     setSelectedItem(null);
     setOpenMenuId(null);
-    Alert.alert("Item updated", `${name} has been updated.`);
+
+    showFeedback(
+      "Item Updated Successfully",
+      `${name} was successfully updated.`,
+    );
   };
 
   const openEditModal = (item: ShoppingItem) => {
@@ -103,7 +118,36 @@ export default function HomeScreen() {
     dispatch(deleteItem(selectedItem.id));
     closeDeleteModal();
 
-    Alert.alert("Item deleted", `${itemName} has been removed from your list.`);
+    showFeedback(
+      "Item Deleted Successfully",
+      `${itemName} was successfully deleted from your shopping list.`,
+    );
+  };
+
+  const toggleItemMenu = (item: ShoppingItem) => {
+    if (openMenuId === item.id) {
+      setOpenMenuId(null);
+      return;
+    }
+
+    if (Platform.OS === "web") {
+      const button = menuButtonRefs.current[item.id];
+
+      button?.measureInWindow(
+        (x: number, y: number, width: number, height: number) => {
+          setMenuPosition({
+            top: y + height,
+            left: x + width - 120,
+          });
+
+          setOpenMenuId(item.id);
+        },
+      );
+
+      return;
+    }
+
+    setOpenMenuId(item.id);
   };
 
   const handleHomePress = () => {
@@ -122,7 +166,9 @@ export default function HomeScreen() {
   };
 
   const renderItem = ({ item }: { item: ShoppingItem }) => (
-    <View style={styles.itemCard}>
+    <View
+      style={[styles.itemCard, openMenuId === item.id && styles.itemCardActive]}
+    >
       <Pressable
         style={[
           styles.checkbox,
@@ -160,8 +206,11 @@ export default function HomeScreen() {
 
       <View style={styles.menuContainer}>
         <Pressable
+          ref={(node) => {
+            menuButtonRefs.current[item.id] = node as MenuButtonRef | null;
+          }}
           style={styles.menuButton}
-          onPress={() => setOpenMenuId(openMenuId === item.id ? null : item.id)}
+          onPress={() => toggleItemMenu(item)}
           accessibilityRole="button"
           accessibilityLabel={`More options for ${item.name}`}
           accessibilityState={{ expanded: openMenuId === item.id }}
@@ -169,7 +218,7 @@ export default function HomeScreen() {
           <MoreVertical size={21} color="#777777" strokeWidth={1.8} />
         </Pressable>
 
-        {openMenuId === item.id && (
+        {Platform.OS !== "web" && openMenuId === item.id && (
           <View style={styles.menuDropdown}>
             <Pressable
               style={styles.menuOption}
@@ -287,6 +336,8 @@ export default function HomeScreen() {
     />
   );
 
+  const webMenuItem = items.find((item) => item.id === openMenuId);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
@@ -319,6 +370,58 @@ export default function HomeScreen() {
         onClose={closeDeleteModal}
         onConfirm={handleDeleteItem}
       />
+
+      <FeedbackModal
+        visible={isFeedbackVisible}
+        title={feedbackTitle}
+        message={feedbackMessage}
+        onClose={() => setIsFeedbackVisible(false)}
+      />
+
+      {Platform.OS === "web" && (
+        <Modal
+          visible={openMenuId !== null && webMenuItem !== undefined}
+          transparent
+          animationType="none"
+          onRequestClose={() => setOpenMenuId(null)}
+        >
+          <View style={styles.webMenuOverlay}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => setOpenMenuId(null)}
+            />
+
+            {webMenuItem && (
+              <View
+                style={[
+                  styles.menuDropdown,
+                  styles.webMenuDropdown,
+                  {
+                    top: menuPosition.top,
+                    left: menuPosition.left,
+                  },
+                ]}
+              >
+                <Pressable
+                  style={styles.menuOption}
+                  onPress={() => openEditModal(webMenuItem)}
+                >
+                  <Text style={styles.menuOptionText}>Edit</Text>
+                </Pressable>
+
+                <View style={styles.menuDivider} />
+
+                <Pressable
+                  style={styles.menuOption}
+                  onPress={() => openDeleteModal(webMenuItem)}
+                >
+                  <Text style={styles.deleteOptionText}>Delete</Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        </Modal>
+      )}
     </SafeAreaView>
   );
 }
@@ -443,6 +546,11 @@ const styles = StyleSheet.create({
     marginBottom: 11,
     flexDirection: "row",
     alignItems: "center",
+    zIndex: 0,
+  },
+  itemCardActive: {
+    zIndex: 10,
+    elevation: 10,
   },
   checkbox: {
     width: 22,
@@ -492,6 +600,16 @@ const styles = StyleSheet.create({
     shadowRadius: 7,
     elevation: 5,
     zIndex: 10,
+  },
+  webMenuOverlay: {
+    flex: 1,
+    backgroundColor: "transparent",
+  },
+  webMenuDropdown: {
+    top: 0,
+    right: undefined,
+    zIndex: 1000,
+    elevation: 10,
   },
   menuOption: {
     paddingHorizontal: 14,
