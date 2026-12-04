@@ -1,13 +1,29 @@
 import { useMemo, useRef, useState } from "react";
-import { FlatList, Image, Modal, Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,} from "react-native";
-import { Check, MoreVertical } from "lucide-react-native";
+import {
+  FlatList,
+  Image,
+  Modal,
+  Platform,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Check, MoreVertical, ShoppingCart } from "lucide-react-native";
 import { useDispatch, useSelector } from "react-redux";
 import AddItemModal from "../components/AddItemModal";
 import BottomNavigation from "../components/BottomNavigation";
 import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
 import FeedbackModal from "../components/FeedbackModal";
-import { addItem, deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
+import {
+  addItem,
+  deleteItem,
+  editItem,
+  togglePurchased,
+} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 import SettingsScreen from "./SettingsScreen";
@@ -49,9 +65,6 @@ export default function HomeScreen() {
 
   const purchasedCount = items.filter((item) => item.purchased).length;
   const totalCount = items.length;
-
-  const progress =
-    totalCount === 0 ? 0 : Math.round((purchasedCount / totalCount) * 100);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) =>
@@ -259,26 +272,15 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.progressCard}>
-            <View style={styles.progressTop}>
-              <View>
+            <View style={styles.progressHeading}>
+              <ShoppingCart size={34} color="#111111" strokeWidth={2.5} />
+
+              <View style={styles.progressTextContainer}>
                 <Text style={styles.progressLabel}>YOUR PROGRESS</Text>
                 <Text style={styles.progressNumber}>
                   {purchasedCount} of {totalCount} items purchased
                 </Text>
               </View>
-
-              <Text style={styles.progressPercentage}>{progress}%</Text>
-            </View>
-
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${progress}%`,
-                  },
-                ]}
-              />
             </View>
           </View>
 
@@ -459,11 +461,13 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 20,
   },
-  progressTop: {
+  progressHeading: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 16,
+    gap: 14,
+  },
+  progressTextContainer: {
+    flex: 1,
   },
   progressLabel: {
     fontSize: 10,
@@ -476,22 +480,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "500",
     color: "#111111",
-  },
-  progressPercentage: {
-    fontSize: 25,
-    fontWeight: "700",
-    color: "#111111",
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: 5,
-    overflow: "hidden",
-    backgroundColor: "#E5E5E5",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: 5,
-    backgroundColor: "#111111",
   },
   searchInput: {
     height: 49,
