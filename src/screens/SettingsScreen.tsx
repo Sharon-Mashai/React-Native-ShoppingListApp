@@ -1,8 +1,21 @@
 import { useEffect, useState } from "react";
-import { SafeAreaView, StyleSheet, Text, TextInput, View, Pressable,} from "react-native";
+import {
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  Pressable,
+} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Check, ChevronRight, Database, Download, Pencil, Palette, X,} from "lucide-react-native";
-import { useTheme } from "../context/ThemeContext";
+import {
+  Check,
+  ChevronRight,
+  Database,
+  Download,
+  Pencil,
+  X,
+} from "lucide-react-native";
 
 const USERNAME_KEY = "@shopping_list/username";
 
@@ -10,8 +23,6 @@ export default function SettingsScreen() {
   const [username, setUsername] = useState("Guest");
   const [editedUsername, setEditedUsername] = useState("Guest");
   const [isEditing, setIsEditing] = useState(false);
-
-  const { theme, colors, toggleTheme } = useTheme();
 
   useEffect(() => {
     const loadUsername = async () => {
@@ -53,57 +64,30 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: colors.background }]}
-    >
+    <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={[styles.heading, { color: colors.text }]}>Settings</Text>
+        <Text style={styles.heading}>Settings</Text>
 
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Profile
-          </Text>
+          <Text style={styles.sectionTitle}>Profile</Text>
 
-          <View
-            style={[
-              styles.settingsCard,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-              },
-            ]}
-          >
+          <View style={styles.settingsCard}>
             <View style={styles.settingRow}>
               <View style={styles.usernameContent}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  Username
-                </Text>
+                <Text style={styles.settingLabel}>Username</Text>
 
                 {isEditing ? (
                   <TextInput
-                    style={[
-                      styles.usernameInput,
-                      {
-                        color: colors.text,
-                        borderBottomColor: colors.border,
-                      },
-                    ]}
+                    style={styles.usernameInput}
                     value={editedUsername}
                     onChangeText={setEditedUsername}
                     placeholder="Enter username"
-                    placeholderTextColor={colors.secondaryText}
+                    placeholderTextColor="#888888"
                     autoFocus
                     maxLength={30}
                   />
                 ) : (
-                  <Text
-                    style={[
-                      styles.usernameValue,
-                      { color: colors.secondaryText },
-                    ]}
-                  >
-                    {username}
-                  </Text>
+                  <Text style={styles.usernameValue}>{username}</Text>
                 )}
               </View>
 
@@ -114,7 +98,7 @@ export default function SettingsScreen() {
                     style={styles.actionButton}
                     accessibilityLabel="Save username"
                   >
-                    <Check size={20} color={colors.text} />
+                    <Check size={20} color="#111111" />
                   </Pressable>
 
                   <Pressable
@@ -122,7 +106,7 @@ export default function SettingsScreen() {
                     style={styles.actionButton}
                     accessibilityLabel="Cancel editing"
                   >
-                    <X size={20} color={colors.secondaryText} />
+                    <X size={20} color="#777777" />
                   </Pressable>
                 </>
               ) : (
@@ -131,7 +115,7 @@ export default function SettingsScreen() {
                   style={styles.actionButton}
                   accessibilityLabel="Edit username"
                 >
-                  <Pencil size={19} color={colors.secondaryText} />
+                  <Pencil size={19} color="#777777" />
                 </Pressable>
               )}
             </View>
@@ -139,78 +123,25 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            App Preferences
-          </Text>
+          <Text style={styles.sectionTitle}>Data</Text>
 
-          <View
-            style={[
-              styles.settingsCard,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <Pressable
-              style={styles.settingRow}
-              onPress={toggleTheme}
-              accessibilityRole="button"
-              accessibilityLabel={`Change theme. Current theme: ${theme}`}
-            >
-              <Palette size={22} color={colors.text} />
-
-              <Text style={[styles.settingLabel, { color: colors.text }]}>
-                Theme
-              </Text>
-
-              <Text
-                style={[styles.settingValue, { color: colors.secondaryText }]}
-              >
-                {theme === "light" ? "Light" : "Dark"}
-              </Text>
-
-              <ChevronRight size={20} color={colors.secondaryText} />
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Data
-          </Text>
-
-          <View
-            style={[
-              styles.settingsCard,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-              },
-            ]}
-          >
+          <View style={styles.settingsCard}>
             <View style={styles.settingRow}>
-              <Database size={22} color={colors.text} />
+              <Database size={22} color="#111111" />
 
-              <Text style={[styles.settingLabel, { color: colors.text }]}>
-                Clear List
-              </Text>
+              <Text style={styles.settingLabel}>Clear List</Text>
 
-              <ChevronRight size={20} color={colors.secondaryText} />
+              <ChevronRight size={20} color="#777777" />
             </View>
 
-            <View
-              style={[styles.divider, { backgroundColor: colors.divider }]}
-            />
+            <View style={styles.divider} />
 
             <View style={styles.settingRow}>
-              <Download size={22} color={colors.text} />
+              <Download size={22} color="#111111" />
 
-              <Text style={[styles.settingLabel, { color: colors.text }]}>
-                Export List
-              </Text>
+              <Text style={styles.settingLabel}>Export List</Text>
 
-              <ChevronRight size={20} color={colors.secondaryText} />
+              <ChevronRight size={20} color="#777777" />
             </View>
           </View>
         </View>
@@ -222,6 +153,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#FFFFFF",
   },
   content: {
     flex: 1,
@@ -236,6 +168,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     textAlign: "center",
     marginBottom: 32,
+    color: "#111111",
   },
   section: {
     marginBottom: 24,
@@ -244,8 +177,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     marginBottom: 10,
+    color: "#111111",
   },
   settingsCard: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "#E5E5E5",
     borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 12,
@@ -260,9 +196,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: "500",
-  },
-  settingValue: {
-    fontSize: 14,
+    color: "#111111",
   },
   usernameContent: {
     flex: 1,
@@ -270,17 +204,21 @@ const styles = StyleSheet.create({
   usernameValue: {
     fontSize: 13,
     marginTop: 5,
+    color: "#777777",
   },
   usernameInput: {
     fontSize: 13,
     padding: 0,
     marginTop: 5,
     borderBottomWidth: 1,
+    borderBottomColor: "#E5E5E5",
+    color: "#111111",
   },
   actionButton: {
     padding: 6,
   },
   divider: {
     height: 1,
+    backgroundColor: "#EEEEEE",
   },
 });
