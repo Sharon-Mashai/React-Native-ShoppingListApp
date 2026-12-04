@@ -1,4 +1,6 @@
+
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { House, Plus, Settings } from "lucide-react-native";
 
 type BottomNavigationProps = {
   activeTab: "home" | "settings";
@@ -22,14 +24,11 @@ export default function BottomNavigation({
         accessibilityLabel="Home"
         accessibilityState={{ selected: activeTab === "home" }}
       >
-        <Text
-          style={[
-            styles.navIcon,
-            activeTab === "home" && styles.activeNavText,
-          ]}
-        >
-          ⌂
-        </Text>
+        <House
+          size={22}
+          color={activeTab === "home" ? "#111111" : "#999999"}
+          strokeWidth={1.8}
+        />
         <Text
           style={[
             styles.navLabel,
@@ -47,7 +46,7 @@ export default function BottomNavigation({
         accessibilityLabel="Add shopping item"
       >
         <View style={styles.addButton}>
-          <Text style={styles.addIcon}>+</Text>
+          <Plus size={25} color="#FFFFFF" strokeWidth={2} />
         </View>
         <Text style={styles.navLabel}>Add</Text>
       </Pressable>
@@ -59,14 +58,11 @@ export default function BottomNavigation({
         accessibilityLabel="Settings"
         accessibilityState={{ selected: activeTab === "settings" }}
       >
-        <Text
-          style={[
-            styles.navIcon,
-            activeTab === "settings" && styles.activeNavText,
-          ]}
-        >
-          ⚙
-        </Text>
+        <Settings
+          size={22}
+          color={activeTab === "settings" ? "#111111" : "#999999"}
+          strokeWidth={1.8}
+        />
         <Text
           style={[
             styles.navLabel,
@@ -111,16 +107,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#111111",
     alignItems: "center",
     justifyContent: "center",
-  },
-  addIcon: {
-    fontSize: 27,
-    lineHeight: 30,
-    color: "#FFFFFF",
-    fontWeight: "400",
-  },
-  navIcon: {
-    fontSize: 20,
-    color: "#999999",
   },
   navLabel: {
     fontSize: 11,
