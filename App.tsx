@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -8,14 +7,13 @@ import { setItems } from "./src/redux/slices/shoppingSlice";
 import { store } from "./src/redux/store";
 import HomeScreen from "./src/screens/HomeScreen";
 import type { AppDispatch, RootState } from "./src/redux/store";
-import {
-  loadShoppingItems,
-  saveShoppingItems,
-} from "./src/utils/storage";
+import { loadShoppingItems, saveShoppingItems } from "./src/utils/storage";
+import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 
 function AppContent() {
   const dispatch = useDispatch<AppDispatch>();
   const items = useSelector((state: RootState) => state.shopping.items);
+  const { theme, colors } = useTheme();
 
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -53,9 +51,9 @@ function AppContent() {
   }
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.appFrame}>
-        <StatusBar style="dark" />
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <View style={[styles.appFrame, { backgroundColor: colors.background }]}>
+        <StatusBar style={theme === "light" ? "dark" : "light"} />
         <HomeScreen />
       </View>
     </View>
@@ -65,7 +63,9 @@ function AppContent() {
 export default function App() {
   return (
     <Provider store={store}>
-      <AppContent />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </Provider>
   );
 }
@@ -74,13 +74,11 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     alignItems: "center",
-    backgroundColor: Platform.OS === "web" ? "#F1F1F1" : "#FFFFFF",
   },
   appFrame: {
     flex: 1,
     width: "100%",
     maxWidth: Platform.OS === "web" ? 650 : undefined,
-    backgroundColor: "#FFFFFF",
     ...(Platform.OS === "web"
       ? {
           shadowColor: "#000000",
