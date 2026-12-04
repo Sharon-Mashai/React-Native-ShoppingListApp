@@ -1,12 +1,28 @@
-
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Image, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,} from "react-native";
+import {
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Check, MoreVertical } from "lucide-react-native";
 import { useDispatch, useSelector } from "react-redux";
+
 import AddItemModal from "../components/AddItemModal";
 import BottomNavigation from "../components/BottomNavigation";
 import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
-import { addItem, deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
+import {
+  addItem,
+  deleteItem,
+  editItem,
+  togglePurchased,
+} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 import SettingsScreen from "./SettingsScreen";
@@ -115,7 +131,9 @@ export default function HomeScreen() {
           item.purchased ? "not purchased" : "purchased"
         }`}
       >
-        {item.purchased && <Text style={styles.checkmark}>✓</Text>}
+        {item.purchased && (
+          <Check size={15} color="#FFFFFF" strokeWidth={2.5} />
+        )}
       </Pressable>
 
       <View style={styles.itemDetails}>
@@ -133,7 +151,7 @@ export default function HomeScreen() {
           accessibilityLabel={`More options for ${item.name}`}
           accessibilityState={{ expanded: openMenuId === item.id }}
         >
-          <Text style={styles.menuButtonText}>•••</Text>
+          <MoreVertical size={21} color="#555555" strokeWidth={1.8} />
         </Pressable>
 
         {openMenuId === item.id && (
@@ -189,9 +207,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.progressTrack}>
-              <View
-                style={[styles.progressFill, { width: `${progress}%` }]}
-              />
+              <View style={[styles.progressFill, { width: `${progress}%` }]} />
             </View>
           </View>
 
@@ -420,11 +436,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#111111",
     borderColor: "#111111",
   },
-  checkmark: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-  },
   itemDetails: {
     flex: 1,
   },
@@ -452,12 +463,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 18,
-  },
-  menuButtonText: {
-    color: "#555555",
-    fontSize: 17,
-    fontWeight: "700",
-    letterSpacing: 1,
   },
   menuDropdown: {
     position: "absolute",
