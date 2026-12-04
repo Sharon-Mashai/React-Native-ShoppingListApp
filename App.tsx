@@ -8,12 +8,10 @@ import { store } from "./src/redux/store";
 import HomeScreen from "./src/screens/HomeScreen";
 import type { AppDispatch, RootState } from "./src/redux/store";
 import { loadShoppingItems, saveShoppingItems } from "./src/utils/storage";
-import { ThemeProvider, useTheme } from "./src/context/ThemeContext";
 
 function AppContent() {
   const dispatch = useDispatch<AppDispatch>();
   const items = useSelector((state: RootState) => state.shopping.items);
-  const { theme, colors } = useTheme();
 
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -51,9 +49,9 @@ function AppContent() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={[styles.appFrame, { backgroundColor: colors.background }]}>
-        <StatusBar style={theme === "light" ? "dark" : "light"} />
+    <View style={styles.screen}>
+      <View style={styles.appFrame}>
+        <StatusBar style="dark" />
         <HomeScreen />
       </View>
     </View>
@@ -63,9 +61,7 @@ function AppContent() {
 export default function App() {
   return (
     <Provider store={store}>
-      <ThemeProvider>
-        <AppContent />
-      </ThemeProvider>
+      <AppContent />
     </Provider>
   );
 }
@@ -74,11 +70,13 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     alignItems: "center",
+    backgroundColor: "#FFFFFF",
   },
   appFrame: {
     flex: 1,
     width: "100%",
     maxWidth: Platform.OS === "web" ? 650 : undefined,
+    backgroundColor: "#FFFFFF",
     ...(Platform.OS === "web"
       ? {
           shadowColor: "#000000",
