@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Modal, Pressable,StyleSheet,Text, TextInput, View,} from "react-native";
 
 import type { ShoppingItem } from "../types/shopping";
 
@@ -62,7 +55,7 @@ export default function EditItemModal({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
@@ -80,6 +73,7 @@ export default function EditItemModal({
             value={name}
             onChangeText={setName}
             autoCapitalize="sentences"
+            accessibilityLabel="Item name"
           />
 
           <Text style={styles.label}>Quantity</Text>
@@ -90,15 +84,26 @@ export default function EditItemModal({
             value={quantity}
             onChangeText={setQuantity}
             keyboardType="number-pad"
+            accessibilityLabel="Quantity"
           />
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          <Pressable style={styles.saveButton} onPress={handleSave}>
+          <Pressable
+            style={styles.saveButton}
+            onPress={handleSave}
+            accessibilityRole="button"
+            accessibilityLabel="Save changes"
+          >
             <Text style={styles.saveButtonText}>Save Changes</Text>
           </Pressable>
 
-          <Pressable style={styles.cancelButton} onPress={onClose}>
+          <Pressable
+            style={styles.cancelButton}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel editing"
+          >
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </Pressable>
         </View>
@@ -115,6 +120,9 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 24,

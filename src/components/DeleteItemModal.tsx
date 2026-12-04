@@ -31,11 +31,21 @@ export default function DeleteItemModal({
             This action cannot be undone.
           </Text>
 
-          <Pressable style={styles.deleteButton} onPress={onConfirm}>
+          <Pressable
+            style={styles.deleteButton}
+            onPress={onConfirm}
+            accessibilityRole="button"
+            accessibilityLabel="Confirm deletion"
+          >
             <Text style={styles.deleteButtonText}>Delete Item</Text>
           </Pressable>
 
-          <Pressable style={styles.cancelButton} onPress={onClose}>
+          <Pressable
+            style={styles.cancelButton}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel deletion"
+          >
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </Pressable>
         </View>
@@ -52,28 +62,33 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
-    backgroundColor: "#FFFFFF",
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    backgroundColor: "#FEF2F2",
     borderRadius: 16,
     padding: 24,
+    borderWidth: 1,
+    borderColor: "#FECACA",
   },
   title: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#111111",
+    color: "#B91C1C",
   },
   message: {
     fontSize: 14,
-    color: "#777777",
+    color: "#7F1D1D",
     lineHeight: 22,
     marginTop: 12,
     marginBottom: 24,
   },
   itemName: {
-    color: "#111111",
+    color: "#991B1B",
     fontWeight: "700",
   },
   deleteButton: {
-    backgroundColor: "#111111",
+    backgroundColor: "#DC2626",
     borderRadius: 9,
     height: 50,
     alignItems: "center",
@@ -91,7 +106,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   cancelButtonText: {
-    color: "#777777",
+    color: "#7F1D1D",
     fontSize: 14,
     fontWeight: "500",
   },
