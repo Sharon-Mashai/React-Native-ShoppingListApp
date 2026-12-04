@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,} from "react-native";
+import { Alert, FlatList, Pressable, SafeAreaView,StyleSheet, Text, TextInput, View,} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import AddItemModal from "../components/AddItemModal";
+import BottomNavigation from "../components/BottomNavigation";
 import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
-import { addItem, deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
+import { addItem,deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 import SettingsScreen from "./SettingsScreen";
@@ -143,96 +144,99 @@ export default function HomeScreen() {
   );
 
   const renderHome = () => (
-    <>
-      <FlatList
-        data={filteredItems}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.listContent}
-        ListHeaderComponent={
-          <>
-            <View style={styles.header}>
-              <Text style={styles.heading}>My Shopping List</Text>
-              <Text style={styles.subtitle}>
-                Keep track of everything you need.
-              </Text>
-            </View>
+    <FlatList
+      data={filteredItems}
+      renderItem={renderItem}
+      keyExtractor={(item) => item.id}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.listContent}
+      ListHeaderComponent={
+        <>
+          <View style={styles.header}>
+            <Text style={styles.heading}>My Shopping List</Text>
+            <Text style={styles.subtitle}>
+              Keep track of everything you need.
+            </Text>
+          </View>
 
-            <View style={styles.progressCard}>
-              <View style={styles.progressTop}>
-                <View>
-                  <Text style={styles.progressLabel}>YOUR PROGRESS</Text>
-                  <Text style={styles.progressNumber}>
-                    {purchasedCount} of {totalCount} items purchased
-                  </Text>
-                </View>
-
-                <Text style={styles.progressPercentage}>{progress}%</Text>
-              </View>
-
-              <View style={styles.progressTrack}>
-                <View
-                  style={[styles.progressFill, { width: `${progress}%` }]}
-                />
-              </View>
-            </View>
-
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search your shopping list"
-              placeholderTextColor="#999999"
-              value={search}
-              onChangeText={setSearch}
-              clearButtonMode="while-editing"
-              accessibilityLabel="Search shopping items"
-            />
-
-            <View style={styles.sectionHeader}>
+          <View style={styles.progressCard}>
+            <View style={styles.progressTop}>
               <View>
-                <Text style={styles.sectionTitle}>Shopping items</Text>
-                <Text style={styles.sectionSubtitle}>
-                  Everything you need to get
+                <Text style={styles.progressLabel}>YOUR PROGRESS</Text>
+                <Text style={styles.progressNumber}>
+                  {purchasedCount} of {totalCount} items purchased
                 </Text>
               </View>
 
-              <View style={styles.itemCountBadge}>
-                <Text style={styles.itemCount}>{totalCount}</Text>
-              </View>
-            </View>
-          </>
-        }
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIcon}>
-              <Text style={styles.emptyIconText}>+</Text>
+              <Text style={styles.progressPercentage}>{progress}%</Text>
             </View>
 
-            <Text style={styles.emptyTitle}>
-              {search.trim() ? "No items found" : "Your list is empty"}
-            </Text>
-
-            <Text style={styles.emptyMessage}>
-              {search.trim()
-                ? "Try searching with a different name."
-                : "Start building your shopping list by adding your first item."}
-            </Text>
+            <View style={styles.progressTrack}>
+              <View
+                style={[styles.progressFill, { width: `${progress}%` }]}
+              />
+            </View>
           </View>
-        }
-      />
 
-      <View style={styles.addButtonContainer}>
-        <Pressable
-          style={styles.addButton}
-          onPress={() => setIsAddModalVisible(true)}
-          accessibilityRole="button"
-        >
-          <Text style={styles.addButtonText}>+ Add Item</Text>
-        </Pressable>
-      </View>
-    </>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search your shopping list"
+            placeholderTextColor="#999999"
+            value={search}
+            onChangeText={setSearch}
+            clearButtonMode="while-editing"
+            accessibilityLabel="Search shopping items"
+          />
+
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionTitle}>Shopping items</Text>
+              <Text style={styles.sectionSubtitle}>
+                Everything you need to get
+              </Text>
+            </View>
+
+            <View style={styles.itemCountBadge}>
+              <Text style={styles.itemCount}>{totalCount}</Text>
+            </View>
+          </View>
+        </>
+      }
+      ListEmptyComponent={
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIcon}>
+            <Text style={styles.emptyIconText}>+</Text>
+          </View>
+
+          <Text style={styles.emptyTitle}>
+            {search.trim() ? "No items found" : "Your list is empty"}
+          </Text>
+
+          <Text style={styles.emptyMessage}>
+            {search.trim()
+              ? "Try searching with a different name."
+              : "Start building your shopping list by adding your first item."}
+          </Text>
+        </View>
+      }
+    />
   );
+
+  const handleHomePress = () => {
+    setOpenMenuId(null);
+    setActiveTab("home");
+  };
+
+  const handleAddPress = () => {
+    setOpenMenuId(null);
+    setIsAddModalVisible(true);
+  };
+
+  const handleSettingsPress = () => {
+    setOpenMenuId(null);
+    setActiveTab("settings");
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -240,60 +244,12 @@ export default function HomeScreen() {
         {activeTab === "home" ? renderHome() : <SettingsScreen />}
       </View>
 
-      <View style={styles.bottomNavigation}>
-        <Pressable
-          style={styles.navItem}
-          onPress={() => setActiveTab("home")}
-          accessibilityRole="button"
-          accessibilityLabel="Home"
-          accessibilityState={{ selected: activeTab === "home" }}
-        >
-          <Text
-            style={[
-              styles.navIcon,
-              activeTab === "home" && styles.activeNavText,
-            ]}
-          >
-            ⌂
-          </Text>
-          <Text
-            style={[
-              styles.navLabel,
-              activeTab === "home" && styles.activeNavText,
-            ]}
-          >
-            Home
-          </Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.navItem}
-          onPress={() => {
-            setOpenMenuId(null);
-            setActiveTab("settings");
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-          accessibilityState={{ selected: activeTab === "settings" }}
-        >
-          <Text
-            style={[
-              styles.navIcon,
-              activeTab === "settings" && styles.activeNavText,
-            ]}
-          >
-            ⚙
-          </Text>
-          <Text
-            style={[
-              styles.navLabel,
-              activeTab === "settings" && styles.activeNavText,
-            ]}
-          >
-            Settings
-          </Text>
-        </Pressable>
-      </View>
+      <BottomNavigation
+        activeTab={activeTab}
+        onHomePress={handleHomePress}
+        onAddPress={handleAddPress}
+        onSettingsPress={handleSettingsPress}
+      />
 
       <AddItemModal
         visible={isAddModalVisible}
@@ -559,51 +515,5 @@ const styles = StyleSheet.create({
     color: "#888888",
     textAlign: "center",
     lineHeight: 20,
-  },
-  addButtonContainer: {
-    paddingTop: 10,
-    paddingBottom: 12,
-    backgroundColor: "#FFFFFF",
-  },
-  addButton: {
-    height: 52,
-    backgroundColor: "#111111",
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addButtonText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  bottomNavigation: {
-    height: 65,
-    borderTopWidth: 1,
-    borderTopColor: "#EEEEEE",
-    backgroundColor: "#FFFFFF",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    paddingBottom: 5,
-  },
-  navItem: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-  },
-  navIcon: {
-    fontSize: 20,
-    color: "#999999",
-  },
-  navLabel: {
-    fontSize: 11,
-    color: "#999999",
-    fontWeight: "500",
-  },
-  activeNavText: {
-    color: "#111111",
-    fontWeight: "700",
   },
 });
