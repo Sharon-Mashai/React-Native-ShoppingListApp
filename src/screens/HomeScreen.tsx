@@ -1,11 +1,12 @@
+
 import { useMemo, useState } from "react";
-import { Alert, FlatList, Pressable, SafeAreaView,StyleSheet, Text, TextInput, View,} from "react-native";
+import { Alert, FlatList, Image, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import AddItemModal from "../components/AddItemModal";
 import BottomNavigation from "../components/BottomNavigation";
 import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
-import { addItem,deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
+import { addItem, deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
 import SettingsScreen from "./SettingsScreen";
@@ -86,6 +87,21 @@ export default function HomeScreen() {
     closeDeleteModal();
 
     Alert.alert("Item deleted", `${itemName} has been removed from your list.`);
+  };
+
+  const handleHomePress = () => {
+    setActiveTab("home");
+    setOpenMenuId(null);
+  };
+
+  const handleAddPress = () => {
+    setOpenMenuId(null);
+    setIsAddModalVisible(true);
+  };
+
+  const handleSettingsPress = () => {
+    setOpenMenuId(null);
+    setActiveTab("settings");
   };
 
   const renderItem = ({ item }: { item: ShoppingItem }) => (
@@ -205,38 +221,33 @@ export default function HomeScreen() {
       }
       ListEmptyComponent={
         <View style={styles.emptyState}>
-          <View style={styles.emptyIcon}>
-            <Text style={styles.emptyIconText}>+</Text>
-          </View>
+          {search.trim() ? (
+            <>
+              <Text style={styles.emptyTitle}>No items found</Text>
+              <Text style={styles.emptyMessage}>
+                Try searching with a different name.
+              </Text>
+            </>
+          ) : (
+            <>
+              <Image
+                source={require("../../assets/Empty-State-Img.png")}
+                style={styles.emptyStateImage}
+                resizeMode="contain"
+                accessibilityLabel="Empty shopping cart illustration"
+              />
 
-          <Text style={styles.emptyTitle}>
-            {search.trim() ? "No items found" : "Your list is empty"}
-          </Text>
+              <Text style={styles.emptyTitle}>Your list is empty</Text>
 
-          <Text style={styles.emptyMessage}>
-            {search.trim()
-              ? "Try searching with a different name."
-              : "Start building your shopping list by adding your first item."}
-          </Text>
+              <Text style={styles.emptyMessage}>
+                Start building your shopping list by adding your first item.
+              </Text>
+            </>
+          )}
         </View>
       }
     />
   );
-
-  const handleHomePress = () => {
-    setOpenMenuId(null);
-    setActiveTab("home");
-  };
-
-  const handleAddPress = () => {
-    setOpenMenuId(null);
-    setIsAddModalVisible(true);
-  };
-
-  const handleSettingsPress = () => {
-    setOpenMenuId(null);
-    setActiveTab("settings");
-  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -488,27 +499,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 25,
-    paddingVertical: 45,
+    paddingVertical: 35,
   },
-  emptyIcon: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: "#F3F3F3",
-    alignItems: "center",
-    justifyContent: "center",
+  emptyStateImage: {
+    width: 190,
+    height: 160,
     marginBottom: 17,
-  },
-  emptyIconText: {
-    fontSize: 28,
-    color: "#777777",
-    fontWeight: "300",
   },
   emptyTitle: {
     fontSize: 17,
     fontWeight: "700",
     color: "#111111",
     marginBottom: 8,
+    textAlign: "center",
   },
   emptyMessage: {
     fontSize: 13,
