@@ -48,10 +48,20 @@ const shoppingSlice = createSlice({
         item.purchased = !item.purchased;
       }
     },
+
+    clearItems: (state) => {
+      state.items = [];
+    },
   },
 });
 
-export const { setItems, addItem, editItem, deleteItem, togglePurchased } =
-  shoppingSlice.actions;
+export const {
+  setItems,
+  addItem,
+  editItem,
+  deleteItem,
+  togglePurchased,
+  clearItems,
+} = shoppingSlice.actions;
 
 export default shoppingSlice.reducer;
