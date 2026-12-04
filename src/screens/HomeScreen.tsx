@@ -1,27 +1,13 @@
 import { useMemo, useState } from "react";
-import {
-  Alert,
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Alert, FlatList, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-
 import AddItemModal from "../components/AddItemModal";
 import DeleteItemModal from "../components/DeleteItemModal";
 import EditItemModal from "../components/EditItemModal";
-import {
-  addItem,
-  deleteItem,
-  editItem,
-  togglePurchased,
-} from "../redux/slices/shoppingSlice";
+import { addItem, deleteItem, editItem, togglePurchased,} from "../redux/slices/shoppingSlice";
 import type { AppDispatch, RootState } from "../redux/store";
 import type { ShoppingItem } from "../types/shopping";
+import SettingsScreen from "./SettingsScreen";
 
 export default function HomeScreen() {
   const dispatch = useDispatch<AppDispatch>();
@@ -32,9 +18,14 @@ export default function HomeScreen() {
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ShoppingItem | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"home" | "settings">("home");
 
   const purchasedCount = items.filter((item) => item.purchased).length;
   const totalCount = items.length;
+
+  const progress =
+    totalCount === 0 ? 0 : Math.round((purchasedCount / totalCount) * 100);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) =>
@@ -59,11 +50,13 @@ export default function HomeScreen() {
     dispatch(editItem({ id, name, quantity }));
     setIsEditModalVisible(false);
     setSelectedItem(null);
+    setOpenMenuId(null);
     Alert.alert("Item updated", `${name} has been updated.`);
   };
 
   const openEditModal = (item: ShoppingItem) => {
     setSelectedItem(item);
+    setOpenMenuId(null);
     setIsEditModalVisible(true);
   };
 
@@ -74,6 +67,7 @@ export default function HomeScreen() {
 
   const openDeleteModal = (item: ShoppingItem) => {
     setSelectedItem(item);
+    setOpenMenuId(null);
     setIsDeleteModalVisible(true);
   };
 
@@ -114,87 +108,190 @@ export default function HomeScreen() {
         <Text style={styles.itemQuantity}>Quantity: {item.quantity}</Text>
       </View>
 
-      <Pressable
-        style={styles.editButton}
-        onPress={() => openEditModal(item)}
-        accessibilityRole="button"
-        accessibilityLabel={`Edit ${item.name}`}
-      >
-        <Text style={styles.editButtonText}>Edit</Text>
-      </Pressable>
+      <View style={styles.menuContainer}>
+        <Pressable
+          style={styles.menuButton}
+          onPress={() => setOpenMenuId(openMenuId === item.id ? null : item.id)}
+          accessibilityRole="button"
+          accessibilityLabel={`More options for ${item.name}`}
+          accessibilityState={{ expanded: openMenuId === item.id }}
+        >
+          <Text style={styles.menuButtonText}>•••</Text>
+        </Pressable>
 
-      <Pressable
-        style={styles.editButton}
-        onPress={() => openDeleteModal(item)}
-        accessibilityRole="button"
-        accessibilityLabel={`Delete ${item.name}`}
-      >
-        <Text style={styles.deleteButtonText}>Delete</Text>
-      </Pressable>
+        {openMenuId === item.id && (
+          <View style={styles.menuDropdown}>
+            <Pressable
+              style={styles.menuOption}
+              onPress={() => openEditModal(item)}
+            >
+              <Text style={styles.menuOptionText}>Edit</Text>
+            </Pressable>
+
+            <View style={styles.menuDivider} />
+
+            <Pressable
+              style={styles.menuOption}
+              onPress={() => openDeleteModal(item)}
+            >
+              <Text style={styles.deleteOptionText}>Delete</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
     </View>
+  );
+
+  const renderHome = () => (
+    <>
+      <FlatList
+        data={filteredItems}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <>
+            <View style={styles.header}>
+              <Text style={styles.heading}>My Shopping List</Text>
+              <Text style={styles.subtitle}>
+                Keep track of everything you need.
+              </Text>
+            </View>
+
+            <View style={styles.progressCard}>
+              <View style={styles.progressTop}>
+                <View>
+                  <Text style={styles.progressLabel}>YOUR PROGRESS</Text>
+                  <Text style={styles.progressNumber}>
+                    {purchasedCount} of {totalCount} items purchased
+                  </Text>
+                </View>
+
+                <Text style={styles.progressPercentage}>{progress}%</Text>
+              </View>
+
+              <View style={styles.progressTrack}>
+                <View
+                  style={[styles.progressFill, { width: `${progress}%` }]}
+                />
+              </View>
+            </View>
+
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search your shopping list"
+              placeholderTextColor="#999999"
+              value={search}
+              onChangeText={setSearch}
+              clearButtonMode="while-editing"
+              accessibilityLabel="Search shopping items"
+            />
+
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Shopping items</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Everything you need to get
+                </Text>
+              </View>
+
+              <View style={styles.itemCountBadge}>
+                <Text style={styles.itemCount}>{totalCount}</Text>
+              </View>
+            </View>
+          </>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <Text style={styles.emptyIconText}>+</Text>
+            </View>
+
+            <Text style={styles.emptyTitle}>
+              {search.trim() ? "No items found" : "Your list is empty"}
+            </Text>
+
+            <Text style={styles.emptyMessage}>
+              {search.trim()
+                ? "Try searching with a different name."
+                : "Start building your shopping list by adding your first item."}
+            </Text>
+          </View>
+        }
+      />
+
+      <View style={styles.addButtonContainer}>
+        <Pressable
+          style={styles.addButton}
+          onPress={() => setIsAddModalVisible(true)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.addButtonText}>+ Add Item</Text>
+        </Pressable>
+      </View>
+    </>
   );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.heading}>My Shopping List</Text>
-        <Text style={styles.subtitle}>Keep track of everything you need.</Text>
+        {activeTab === "home" ? renderHome() : <SettingsScreen />}
+      </View>
 
-        <View style={styles.progressCard}>
-          <View>
-            <Text style={styles.progressLabel}>YOUR PROGRESS</Text>
-            <Text style={styles.progressNumber}>
-              {purchasedCount} of {totalCount} items purchased
-            </Text>
-          </View>
-
-          <Text style={styles.progressPercentage}>
-            {totalCount === 0
-              ? "0%"
-              : `${Math.round((purchasedCount / totalCount) * 100)}%`}
+      <View style={styles.bottomNavigation}>
+        <Pressable
+          style={styles.navItem}
+          onPress={() => setActiveTab("home")}
+          accessibilityRole="button"
+          accessibilityLabel="Home"
+          accessibilityState={{ selected: activeTab === "home" }}
+        >
+          <Text
+            style={[
+              styles.navIcon,
+              activeTab === "home" && styles.activeNavText,
+            ]}
+          >
+            ⌂
           </Text>
-        </View>
-
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search your shopping list"
-          placeholderTextColor="#999999"
-          value={search}
-          onChangeText={setSearch}
-          clearButtonMode="while-editing"
-        />
-
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Shopping items</Text>
-          <Text style={styles.itemCount}>{totalCount} items</Text>
-        </View>
-
-        {filteredItems.length > 0 ? (
-          <FlatList
-            data={filteredItems}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-          />
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>
-              {search.trim() ? "No items found" : "Your list is empty"}
-            </Text>
-            <Text style={styles.emptyMessage}>
-              {search.trim()
-                ? "Try searching with a different name."
-                : "Your shopping items will appear here once you add them."}
-            </Text>
-          </View>
-        )}
+          <Text
+            style={[
+              styles.navLabel,
+              activeTab === "home" && styles.activeNavText,
+            ]}
+          >
+            Home
+          </Text>
+        </Pressable>
 
         <Pressable
-          style={styles.addButton}
-          onPress={() => setIsAddModalVisible(true)}
+          style={styles.navItem}
+          onPress={() => {
+            setOpenMenuId(null);
+            setActiveTab("settings");
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          accessibilityState={{ selected: activeTab === "settings" }}
         >
-          <Text style={styles.addButtonText}>+ Add Item</Text>
+          <Text
+            style={[
+              styles.navIcon,
+              activeTab === "settings" && styles.activeNavText,
+            ]}
+          >
+            ⚙
+          </Text>
+          <Text
+            style={[
+              styles.navLabel,
+              activeTab === "settings" && styles.activeNavText,
+            ]}
+          >
+            Settings
+          </Text>
         </Pressable>
       </View>
 
@@ -228,91 +325,129 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    width: "100%",
+    maxWidth: 650,
+    alignSelf: "center",
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 22,
+  },
+  header: {
+    marginBottom: 26,
   },
   heading: {
-    fontSize: 28,
+    fontSize: 27,
     fontWeight: "700",
     color: "#111111",
+    letterSpacing: -0.7,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: "#777777",
-    marginTop: 8,
-    marginBottom: 28,
+    marginTop: 7,
   },
   progressCard: {
     backgroundColor: "#F5F5F5",
     borderRadius: 14,
     padding: 18,
+    marginBottom: 20,
+  },
+  progressTop: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 22,
+    marginBottom: 16,
   },
   progressLabel: {
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 10,
+    fontWeight: "700",
     color: "#777777",
-    letterSpacing: 1,
-    marginBottom: 8,
+    letterSpacing: 1.1,
+    marginBottom: 7,
   },
   progressNumber: {
-    fontSize: 14,
+    fontSize: 13,
     color: "#111111",
     fontWeight: "500",
   },
   progressPercentage: {
-    fontSize: 22,
+    fontSize: 25,
     fontWeight: "700",
     color: "#111111",
   },
+  progressTrack: {
+    height: 6,
+    borderRadius: 5,
+    backgroundColor: "#E2E2E2",
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 5,
+    backgroundColor: "#111111",
+  },
   searchInput: {
-    height: 50,
+    height: 49,
     borderWidth: 1,
     borderColor: "#E5E5E5",
     borderRadius: 10,
-    paddingHorizontal: 16,
-    fontSize: 14,
+    paddingHorizontal: 15,
+    fontSize: 13,
     color: "#111111",
-    marginBottom: 26,
+    marginBottom: 25,
+    backgroundColor: "#FFFFFF",
   },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 14,
+    marginBottom: 15,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",
     color: "#111111",
   },
+  sectionSubtitle: {
+    fontSize: 12,
+    color: "#999999",
+    marginTop: 4,
+  },
+  itemCountBadge: {
+    minWidth: 30,
+    height: 30,
+    paddingHorizontal: 8,
+    borderRadius: 15,
+    backgroundColor: "#F1F1F1",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   itemCount: {
-    fontSize: 13,
-    color: "#777777",
+    fontSize: 12,
+    color: "#111111",
+    fontWeight: "600",
   },
   listContent: {
-    paddingBottom: 24,
+    paddingBottom: 12,
+    flexGrow: 1,
   },
   itemCard: {
     backgroundColor: "#F5F5F5",
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 15,
+    marginBottom: 11,
     flexDirection: "row",
     alignItems: "center",
   },
   checkbox: {
-    width: 23,
-    height: 23,
+    width: 22,
+    height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: "#999999",
+    borderColor: "#AAAAAA",
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 14,
+    marginRight: 13,
   },
   checkboxChecked: {
     backgroundColor: "#111111",
@@ -320,14 +455,14 @@ const styles = StyleSheet.create({
   },
   checkmark: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "700",
   },
   itemDetails: {
     flex: 1,
   },
   itemName: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "600",
     color: "#111111",
   },
@@ -340,52 +475,135 @@ const styles = StyleSheet.create({
     color: "#999999",
     textDecorationLine: "line-through",
   },
-  editButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginLeft: 8,
+  menuContainer: {
+    position: "relative",
+    zIndex: 2,
   },
-  editButtonText: {
+  menuButton: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 18,
+  },
+  menuButtonText: {
+    color: "#555555",
+    fontSize: 17,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  menuDropdown: {
+    position: "absolute",
+    top: 37,
+    right: 0,
+    width: 120,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: "#EAEAEA",
+    paddingVertical: 5,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 7,
+    elevation: 5,
+    zIndex: 10,
+  },
+  menuOption: {
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  menuOptionText: {
+    fontSize: 13,
     color: "#111111",
-    fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "500",
   },
-  deleteButtonText: {
-    color: "#777777",
+  deleteOptionText: {
     fontSize: 13,
-    fontWeight: "600",
+    color: "#777777",
+    fontWeight: "500",
+  },
+  menuDivider: {
+    height: 1,
+    backgroundColor: "#EEEEEE",
   },
   emptyState: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 60,
+    paddingHorizontal: 25,
+    paddingVertical: 45,
+  },
+  emptyIcon: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: "#F3F3F3",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 17,
+  },
+  emptyIconText: {
+    fontSize: 28,
+    color: "#777777",
+    fontWeight: "300",
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "700",
     color: "#111111",
     marginBottom: 8,
   },
   emptyMessage: {
-    fontSize: 14,
-    color: "#777777",
+    fontSize: 13,
+    color: "#888888",
     textAlign: "center",
-    lineHeight: 21,
+    lineHeight: 20,
+  },
+  addButtonContainer: {
+    paddingTop: 10,
+    paddingBottom: 12,
+    backgroundColor: "#FFFFFF",
   },
   addButton: {
-    height: 54,
+    height: 52,
     backgroundColor: "#111111",
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 12,
-    marginBottom: 16,
   },
   addButtonText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "600",
+  },
+  bottomNavigation: {
+    height: 65,
+    borderTopWidth: 1,
+    borderTopColor: "#EEEEEE",
+    backgroundColor: "#FFFFFF",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    paddingBottom: 5,
+  },
+  navItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+  },
+  navIcon: {
+    fontSize: 20,
+    color: "#999999",
+  },
+  navLabel: {
+    fontSize: 11,
+    color: "#999999",
+    fontWeight: "500",
+  },
+  activeNavText: {
+    color: "#111111",
+    fontWeight: "700",
   },
 });
