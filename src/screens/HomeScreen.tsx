@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -123,7 +124,13 @@ export default function HomeScreen() {
   const renderItem = ({ item }: { item: ShoppingItem }) => (
     <View style={styles.itemCard}>
       <Pressable
-        style={[styles.checkbox, item.purchased && styles.checkboxChecked]}
+        style={[
+          styles.checkbox,
+          {
+            borderColor: item.purchased ? "#111111" : "#777777",
+            backgroundColor: item.purchased ? "#111111" : "transparent",
+          },
+        ]}
         onPress={() => dispatch(togglePurchased(item.id))}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: item.purchased }}
@@ -137,7 +144,15 @@ export default function HomeScreen() {
       </Pressable>
 
       <View style={styles.itemDetails}>
-        <Text style={[styles.itemName, item.purchased && styles.purchasedText]}>
+        <Text
+          style={[
+            styles.itemName,
+            {
+              color: item.purchased ? "#777777" : "#111111",
+              textDecorationLine: item.purchased ? "line-through" : "none",
+            },
+          ]}
+        >
           {item.name}
         </Text>
         <Text style={styles.itemQuantity}>Quantity: {item.quantity}</Text>
@@ -151,7 +166,7 @@ export default function HomeScreen() {
           accessibilityLabel={`More options for ${item.name}`}
           accessibilityState={{ expanded: openMenuId === item.id }}
         >
-          <MoreVertical size={21} color="#555555" strokeWidth={1.8} />
+          <MoreVertical size={21} color="#777777" strokeWidth={1.8} />
         </Pressable>
 
         {openMenuId === item.id && (
@@ -207,14 +222,21 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${progress}%` }]} />
+              <View
+                style={[
+                  styles.progressFill,
+                  {
+                    width: `${progress}%`,
+                  },
+                ]}
+              />
             </View>
           </View>
 
           <TextInput
             style={styles.searchInput}
             placeholder="Search your shopping list"
-            placeholderTextColor="#999999"
+            placeholderTextColor="#777777"
             value={search}
             onChangeText={setSearch}
             clearButtonMode="while-editing"
@@ -320,13 +342,13 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 27,
     fontWeight: "700",
-    color: "#111111",
     letterSpacing: -0.7,
+    color: "#111111",
   },
   subtitle: {
     fontSize: 13,
-    color: "#777777",
     marginTop: 7,
+    color: "#777777",
   },
   progressCard: {
     backgroundColor: "#F5F5F5",
@@ -343,14 +365,14 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 10,
     fontWeight: "700",
-    color: "#777777",
     letterSpacing: 1.1,
     marginBottom: 7,
+    color: "#777777",
   },
   progressNumber: {
     fontSize: 13,
-    color: "#111111",
     fontWeight: "500",
+    color: "#111111",
   },
   progressPercentage: {
     fontSize: 25,
@@ -360,8 +382,8 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 6,
     borderRadius: 5,
-    backgroundColor: "#E2E2E2",
     overflow: "hidden",
+    backgroundColor: "#E5E5E5",
   },
   progressFill: {
     height: "100%",
@@ -375,9 +397,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 15,
     fontSize: 13,
-    color: "#111111",
     marginBottom: 25,
     backgroundColor: "#FFFFFF",
+    color: "#111111",
   },
   sectionHeader: {
     flexDirection: "row",
@@ -392,22 +414,22 @@ const styles = StyleSheet.create({
   },
   sectionSubtitle: {
     fontSize: 12,
-    color: "#999999",
     marginTop: 4,
+    color: "#777777",
   },
   itemCountBadge: {
     minWidth: 30,
     height: 30,
     paddingHorizontal: 8,
     borderRadius: 15,
-    backgroundColor: "#F1F1F1",
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: "#F5F5F5",
   },
   itemCount: {
     fontSize: 12,
-    color: "#111111",
     fontWeight: "600",
+    color: "#111111",
   },
   listContent: {
     paddingBottom: 12,
@@ -427,14 +449,9 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: "#AAAAAA",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 13,
-  },
-  checkboxChecked: {
-    backgroundColor: "#111111",
-    borderColor: "#111111",
   },
   itemDetails: {
     flex: 1,
@@ -442,16 +459,11 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#111111",
   },
   itemQuantity: {
     fontSize: 12,
-    color: "#777777",
     marginTop: 5,
-  },
-  purchasedText: {
-    color: "#999999",
-    textDecorationLine: "line-through",
+    color: "#777777",
   },
   menuContainer: {
     position: "relative",
@@ -469,10 +481,10 @@ const styles = StyleSheet.create({
     top: 37,
     right: 0,
     width: 120,
-    backgroundColor: "#FFFFFF",
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: "#EAEAEA",
+    borderColor: "#E5E5E5",
+    backgroundColor: "#FFFFFF",
     paddingVertical: 5,
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 3 },
@@ -487,13 +499,13 @@ const styles = StyleSheet.create({
   },
   menuOptionText: {
     fontSize: 13,
-    color: "#111111",
     fontWeight: "500",
+    color: "#111111",
   },
   deleteOptionText: {
     fontSize: 13,
-    color: "#777777",
     fontWeight: "500",
+    color: "#777777",
   },
   menuDivider: {
     height: 1,
@@ -514,14 +526,14 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#111111",
     marginBottom: 8,
     textAlign: "center",
+    color: "#111111",
   },
   emptyMessage: {
     fontSize: 13,
-    color: "#888888",
     textAlign: "center",
     lineHeight: 20,
+    color: "#777777",
   },
 });
