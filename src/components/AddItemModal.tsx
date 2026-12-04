@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Modal,Pressable, StyleSheet, Text, TextInput, View,} from "react-native";
 
 type AddItemModalProps = {
   visible: boolean;
@@ -56,7 +49,7 @@ export default function AddItemModal({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
@@ -109,6 +102,9 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   modalCard: {
+    width: "100%",
+    maxWidth: 602,
+    alignSelf: "center",
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 24,
